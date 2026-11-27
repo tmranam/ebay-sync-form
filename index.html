@@ -3,83 +3,239 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>eBay ↔ Amazon AU Listing Manager</title>
+  <title>eBay ↔ Amazon AU Manager & Profit Tracker</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 820px; margin: 32px auto; padding: 0 16px; background: #f6f7f9; color: #1f2937; }
-    .card { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    body { font-family: Arial, sans-serif; max-width: 960px; margin: 28px auto; padding: 0 16px; background: #f6f7f9; color: #1f2937; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+    .tab-btn { padding: 10px 18px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
     h1, h2 { margin-top: 0; }
     .row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
-    label { display: flex; flex-direction: column; font-size: 13px; font-weight: 600; flex: 1; min-width: 160px; }
-    input { margin-top: 6px; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    label { display: flex; flex-direction: column; font-size: 13px; font-weight: 600; flex: 1; min-width: 165px; }
+    input, select { margin-top: 6px; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
     button { padding: 9px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
     .btn-primary { background: #2563eb; color: #fff; }
     .btn-success { background: #16a34a; color: #fff; }
+    .btn-secondary { background: #0f172a; color: #fff; }
     .btn-danger { background: #dc2626; color: #fff; padding: 6px 10px; font-size: 12px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
-    textarea { width: 100%; height: 150px; font-family: monospace; font-size: 13px; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; }
+    .fee-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .metric span { display: block; font-size: 12px; color: #64748b; }
+    .metric strong { font-size: 16px; }
+    .good { color: #16a34a; }
+    .warn { color: #dc2626; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #e5e7eb; font-size: 13.5px; }
     .hint { font-size: 12px; color: #64748b; }
   </style>
 </head>
 <body>
-  <h1>eBay ↔ Amazon AU Listing Manager</h1>
+  <h1>eBay ↔ Amazon AU Manager</h1>
 
   <div class="card">
-    <h2>Add or Update Listing</h2>
+    <h2>GitHub Connection (Private Sync Repo)</h2>
     <div class="row">
-      <label>eBay Item ID
-        <input id="itemId" type="text" placeholder="e.g. 257873038227" />
+      <label>GitHub Username
+        <input id="ghOwner" type="text" value="tmranam" />
       </label>
-      <label>Amazon ASIN
-        <input id="asin" type="text" placeholder="e.g. B0C1J51G7S" maxlength="10" />
-      </label>
-      <label>Price Multiplier (1.30 = +30%)
-        <input id="markup" type="number" step="0.01" value="1.30" />
-      </label>
-    </div>
-    <button class="btn-primary" onclick="addOrUpdate()">Save to List</button>
-    <p class="hint">Tip: You can paste a full Amazon URL into ASIN—it will automatically extract the 10-character code.</p>
-  </div>
-
-  <div class="card">
-    <h2>Tracked Listings (<span id="count">0</span>)</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>eBay Item ID</th>
-          <th>Amazon ASIN</th>
-          <th>Markup</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </div>
-
-  <div class="card">
-    <h2>Save to GitHub (<code>products.json</code>)</h2>
-    <p class="hint">Either click <b>Download products.json</b> and upload it to your repo, or enter your GitHub details once below to push directly.</p>
-    <div class="row">
-      <label>GitHub Username / Owner
-        <input id="ghOwner" type="text" placeholder="your-username" />
-      </label>
-      <label>Repository Name
+      <label>Private Repo Name
         <input id="ghRepo" type="text" value="ebay-amz-sync" />
       </label>
-      <label>GitHub Token (repo scope)
-        <input id="ghToken" type="password" placeholder="ghp_..." />
+      <label>GitHub Token (Contents: Read & Write)
+        <input id="ghToken" type="password" placeholder="github_pat_..." />
       </label>
     </div>
-    <div class="row">
-      <button class="btn-success" onclick="pushToGithub()">Push Directly to GitHub</button>
-      <button class="btn-primary" onclick="downloadJson()">Download products.json</button>
+    <button class="btn-secondary" onclick="loadFromGithub()">Load Listings & Sales from GitHub</button>
+    <span id="connStatus" class="hint" style="margin-left:10px;"></span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('listings', this)">Listings & Fee Calculator</button>
+    <button class="tab-btn" onclick="switchTab('sales', this)">Sales & Profit Margins</button>
+  </div>
+
+  <!-- TAB 1: LISTINGS & FEE CALCULATOR -->
+  <div id="tab-listings" class="panel active">
+    <div class="card">
+      <h2>Add / Calculate Listing</h2>
+      <div class="row">
+        <label>eBay Item ID
+          <input id="itemId" type="text" placeholder="e.g. 257873038227" />
+        </label>
+        <label>Amazon ASIN or URL
+          <input id="asin" type="text" placeholder="e.g. B0C1J51G7S" />
+        </label>
+        <label>eBay Selling Policy / Fee Plan
+          <select id="feePlan" onchange="recalc()">
+            <option value="0.134|0.30">Pro Starter / Standard (13.4% + $0.30)</option>
+            <option value="0.1144|0.33">Pro Basic Tier 2 (11.44% + $0.33)</option>
+            <option value="0.0803|0.33">Pro Basic Electronics/Appliances (8.03% + $0.33)</option>
+            <option value="0.0726|0.33">Pro Featured Low Tier (7.26% + $0.33)</option>
+            <option value="0.0|0.0">Free Selling Tier (Under $25k/yr: $0 fee)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="row">
+        <label>Amazon Display Price ($ AUD)
+          <input id="amzPrice" type="number" step="0.01" placeholder="e.g. 89.00" oninput="onPriceInput('amz')" />
+        </label>
+        <label>Your eBay Listing Price ($ AUD)
+          <input id="ebayPrice" type="number" step="0.01" placeholder="e.g. 119.00" oninput="onPriceInput('ebay')" />
+        </label>
+        <label>Price Multiplier (e.g. 1.30 = +30%)
+          <input id="markup" type="number" step="0.01" value="1.30" oninput="onPriceInput('markup')" />
+        </label>
+        <label>Promoted Ad Rate (%)
+          <input id="adRate" type="number" step="0.1" value="0" oninput="recalc()" />
+        </label>
+      </div>
+
+      <div class="fee-box">
+        <div class="metric"><span>Estimated eBay Fee</span><strong id="outFee">$0.00</strong></div>
+        <div class="metric"><span>Net Profit ($ AUD)</span><strong id="outProfit">$0.00</strong></div>
+        <div class="metric"><span>Net Profit Margin</span><strong id="outMargin">0.0%</strong></div>
+        <div class="metric"><span>Suggested Multiplier (≥10% Profit)</span><strong id="outSugMult">—</strong></div>
+        <div class="metric"><span>Min eBay Price (≥10% Profit)</span><strong id="outSugPrice">—</strong></div>
+      </div>
+
+      <div class="row">
+        <button class="btn-secondary" type="button" onclick="applySuggested()">Apply Suggested 10%+ Multiplier</button>
+        <button class="btn-primary" type="button" onclick="addOrUpdate()">Add / Update Listing</button>
+        <button class="btn-success" type="button" onclick="saveProductsToGithub()">Save All Listings to GitHub</button>
+      </div>
+      <p id="listStatus" class="hint"></p>
     </div>
-    <p id="status" class="hint"></p>
-    <textarea id="jsonPreview" readonly></textarea>
+
+    <div class="card">
+      <h2>Tracked Listings (<span id="count">0</span>)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>eBay Item ID</th>
+            <th>Amazon ASIN</th>
+            <th>Last AMZ Cost</th>
+            <th>Multiplier</th>
+            <th>Fee Rate</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 2: SALES & PROFIT MARGINS -->
+  <div id="tab-sales" class="panel">
+    <div class="card">
+      <h2>Profit Summary</h2>
+      <div class="fee-box">
+        <div class="metric"><span>Total Orders</span><strong id="sumOrders">0</strong></div>
+        <div class="metric"><span>Gross eBay Sales</span><strong id="sumRev">$0.00</strong></div>
+        <div class="metric"><span>Amazon Cost + eBay Fees</span><strong id="sumCost">$0.00</strong></div>
+        <div class="metric"><span>Total Net Profit</span><strong id="sumProfit" class="good">$0.00</strong></div>
+        <div class="metric"><span>Average Margin</span><strong id="sumMargin">0.0%</strong></div>
+      </div>
+      <p class="hint">Orders sync automatically every 30 minutes via GitHub Actions (<code>sales.json</code>). Click "Load Listings & Sales from GitHub" above to refresh.</p>
+    </div>
+
+    <div class="card">
+      <h2>Completed Sales</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Order ID</th>
+            <th>eBay Item</th>
+            <th>Sold Price</th>
+            <th>AMZ Cost</th>
+            <th>eBay Fee</th>
+            <th>Net Profit</th>
+            <th>Margin</th>
+          </tr>
+        </thead>
+        <tbody id="salesRows"></tbody>
+      </table>
+    </div>
   </div>
 
   <script>
     let items = [];
+    let sales = [];
+    let lastEdited = "markup";
+    let suggestedMultValue = 1.30;
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + name).classList.add("active");
+    }
+
+    function getFeeParams() {
+      const [pct, fixed] = document.getElementById("feePlan").value.split("|").map(Number);
+      const adPct = (parseFloat(document.getElementById("adRate").value) || 0) / 100;
+      return { totalRate: pct + adPct, fixed };
+    }
+
+    function onPriceInput(source) {
+      lastEdited = source;
+      const amz = parseFloat(document.getElementById("amzPrice").value);
+      const ebay = parseFloat(document.getElementById("ebayPrice").value);
+      const mult = parseFloat(document.getElementById("markup").value);
+
+      if (source === "ebay" && amz > 0 && ebay > 0) {
+        document.getElementById("markup").value = (ebay / amz).toFixed(2);
+      } else if ((source === "amz" || source === "markup") && amz > 0 && mult > 0) {
+        document.getElementById("ebayPrice").value = (amz * mult).toFixed(2);
+      }
+      recalc();
+    }
+
+    function recalc() {
+      const amz = parseFloat(document.getElementById("amzPrice").value) || 0;
+      const ebay = parseFloat(document.getElementById("ebayPrice").value) || 0;
+      const { totalRate, fixed } = getFeeParams();
+
+      if (amz > 0) {
+        const denom = 1 - totalRate - 0.10;
+        const minPrice = denom > 0 ? (amz + fixed) / denom : 0;
+        suggestedMultValue = Math.ceil((minPrice / amz) * 100) / 100;
+        document.getElementById("outSugMult").textContent = suggestedMultValue.toFixed(2) + "x";
+        document.getElementById("outSugPrice").textContent = "$" + (amz * suggestedMultValue).toFixed(2);
+      } else {
+        document.getElementById("outSugMult").textContent = "—";
+        document.getElementById("outSugPrice").textContent = "—";
+      }
+
+      if (ebay > 0) {
+        const fee = ebay * totalRate + fixed;
+        const profit = ebay - amz - fee;
+        const margin = (profit / ebay) * 100;
+
+        document.getElementById("outFee").textContent = "$" + fee.toFixed(2);
+        const pEl = document.getElementById("outProfit");
+        const mEl = document.getElementById("outMargin");
+        pEl.textContent = "$" + profit.toFixed(2);
+        mEl.textContent = margin.toFixed(1) + "%";
+        pEl.className = profit >= 0 ? "good" : "warn";
+        mEl.className = margin >= 10 ? "good" : "warn";
+      } else {
+        document.getElementById("outFee").textContent = "$0.00";
+        document.getElementById("outProfit").textContent = "$0.00";
+        document.getElementById("outMargin").textContent = "0.0%";
+      }
+    }
+
+    function applySuggested() {
+      const amz = parseFloat(document.getElementById("amzPrice").value) || 0;
+      if (amz <= 0) { alert("Enter the Amazon Display Price first."); return; }
+      document.getElementById("markup").value = suggestedMultValue.toFixed(2);
+      document.getElementById("ebayPrice").value = (amz * suggestedMultValue).toFixed(2);
+      recalc();
+    }
 
     function extractAsin(input) {
       const clean = input.trim();
@@ -87,99 +243,119 @@
       return match ? match[1].toUpperCase() : clean.toUpperCase();
     }
 
-    async function loadInitial() {
-      try {
-        const res = await fetch("./products.json?t=" + Date.now());
-        if (res.ok) {
-          items = await res.json();
-          render();
-        }
-      } catch (e) {
-        render();
-      }
-    }
-
     function addOrUpdate() {
       const ebay_item_id = document.getElementById("itemId").value.trim();
       const amazon_asin = extractAsin(document.getElementById("asin").value);
       const markup = parseFloat(document.getElementById("markup").value);
+      const last_amz_price = parseFloat(document.getElementById("amzPrice").value) || null;
+      const { totalRate, fixed } = getFeeParams();
 
       if (!ebay_item_id || !amazon_asin || isNaN(markup) || markup <= 0) {
-        alert("Please enter a valid eBay Item ID, Amazon ASIN, and positive markup.");
+        alert("Enter a valid eBay Item ID, Amazon ASIN, and Multiplier.");
         return;
       }
 
+      const entry = { ebay_item_id, amazon_asin, markup, last_amz_price, fee_rate: totalRate, fixed_fee: fixed };
       const idx = items.findIndex(x => x.ebay_item_id === ebay_item_id || x.amazon_asin === amazon_asin);
-      const entry = { ebay_item_id, amazon_asin, markup };
       if (idx >= 0) items[idx] = entry;
       else items.push(entry);
 
-      document.getElementById("itemId").value = "";
-      document.getElementById("asin").value = "";
-      render();
+      renderListings();
+      document.getElementById("listStatus").textContent = "Updated local table — click 'Save All Listings to GitHub' to sync.";
     }
 
     function removeItem(i) {
       items.splice(i, 1);
-      render();
+      renderListings();
     }
 
-    function render() {
+    function renderListings() {
       document.getElementById("count").textContent = items.length;
-      const tbody = document.getElementById("rows");
-      tbody.innerHTML = items.map((x, i) => `
+      document.getElementById("rows").innerHTML = items.map((x, i) => `
         <tr>
           <td>${x.ebay_item_id}</td>
           <td>${x.amazon_asin}</td>
+          <td>${x.last_amz_price ? "$" + Number(x.last_amz_price).toFixed(2) : "Auto"}</td>
           <td>${Number(x.markup).toFixed(2)}x</td>
+          <td>${((x.fee_rate ?? 0.134) * 100).toFixed(1)}% + $${(x.fixed_fee ?? 0.30).toFixed(2)}</td>
           <td><button class="btn-danger" onclick="removeItem(${i})">Remove</button></td>
         </tr>
       `).join("");
-      document.getElementById("jsonPreview").value = JSON.stringify(items, null, 2);
     }
 
-    function downloadJson() {
-      const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "products.json";
-      a.click();
+    function renderSales() {
+      let rev = 0, costs = 0, profit = 0;
+      document.getElementById("salesRows").innerHTML = sales.map(s => {
+        const sold = Number(s.sold_price || 0);
+        const amz = Number(s.amazon_cost || 0);
+        const fee = Number(s.ebay_fee || 0);
+        const net = sold - amz - fee;
+        const margin = sold > 0 ? (net / sold) * 100 : 0;
+        rev += sold; costs += (amz + fee); profit += net;
+        return `
+          <tr>
+            <td>${s.date || ""}</td>
+            <td>${s.order_id || ""}</td>
+            <td>${s.ebay_item_id || ""}</td>
+            <td>$${sold.toFixed(2)}</td>
+            <td>$${amz.toFixed(2)}</td>
+            <td>$${fee.toFixed(2)}</td>
+            <td class="${net >= 0 ? 'good' : 'warn'}">$${net.toFixed(2)}</td>
+            <td>${margin.toFixed(1)}%</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("sumOrders").textContent = sales.length;
+      document.getElementById("sumRev").textContent = "$" + rev.toFixed(2);
+      document.getElementById("sumCost").textContent = "$" + costs.toFixed(2);
+      document.getElementById("sumProfit").textContent = "$" + profit.toFixed(2);
+      document.getElementById("sumMargin").textContent = rev > 0 ? ((profit / rev) * 100).toFixed(1) + "%" : "0.0%";
     }
 
-    async function pushToGithub() {
+    async function ghFetchFile(path) {
       const owner = document.getElementById("ghOwner").value.trim();
       const repo = document.getElementById("ghRepo").value.trim();
       const token = document.getElementById("ghToken").value.trim();
-      const status = document.getElementById("status");
+      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      return JSON.parse(decodeURIComponent(escape(atob(data.content.replace(/\n/g, "")))));
+    }
 
-      if (!owner || !repo || !token) {
-        status.textContent = "Fill in GitHub Username, Repo, and Token—or use Download products.json.";
-        return;
-      }
+    async function loadFromGithub() {
+      const status = document.getElementById("connStatus");
+      status.textContent = "Loading...";
+      const prodData = await ghFetchFile("products.json");
+      const salesData = await ghFetchFile("sales.json");
+      if (prodData) { items = prodData; renderListings(); }
+      if (salesData) { sales = salesData; renderSales(); }
+      status.textContent = prodData ? "Loaded products & sales from GitHub." : "Check username, repo, or token permissions.";
+    }
+
+    async function saveProductsToGithub() {
+      const owner = document.getElementById("ghOwner").value.trim();
+      const repo = document.getElementById("ghRepo").value.trim();
+      const token = document.getElementById("ghToken").value.trim();
+      const status = document.getElementById("listStatus");
+      if (!owner || !repo || !token) { status.textContent = "Enter GitHub token above first."; return; }
 
       const url = `https://api.github.com/repos/${owner}/${repo}/contents/products.json`;
       const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
-
-      let sha = undefined;
+      let sha;
       const existing = await fetch(url, { headers });
-      if (existing.ok) {
-        const data = await existing.json();
-        sha = data.sha;
-      }
+      if (existing.ok) sha = (await existing.json()).sha;
 
       const content = btoa(unescape(encodeURIComponent(JSON.stringify(items, null, 2) + "\n")));
       const putRes = await fetch(url, {
         method: "PUT",
         headers,
-        body: JSON.stringify({ message: "Update products.json via web form", content, sha })
+        body: JSON.stringify({ message: "Update products.json via UI", content, sha })
       });
-
-      status.textContent = putRes.ok
-        ? "Saved products.json to GitHub! GitHub Actions will use it on the next run."
-        : "Failed to push—check your token permissions or use Download products.json.";
+      status.textContent = putRes.ok ? "Saved products.json to GitHub!" : "Save failed — verify GitHub token.";
     }
-
-    loadInitial();
   </script>
 </body>
 </html>
